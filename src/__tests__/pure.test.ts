@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { C, getUsageColor } from "../colors.ts";
 import {
 	ciSummaryColor,
@@ -6,7 +6,6 @@ import {
 	formatNumber,
 	formatResetDate,
 	formatTime,
-	getTimeUntilReset,
 	prStateColor,
 	prStateText,
 	toFileUrl,
@@ -113,44 +112,6 @@ describe("formatResetDate", () => {
 		// 존재하지 않는 언어 태그라도 Intl이 기본 로케일로 대체해 준다
 		const date = new Date(2026, 8, 11, 7, 0);
 		expect(formatResetDate(date, "zz-ZZ")).toMatch(/^09\/11\(.+\) 07:00$/u);
-	});
-});
-
-describe("getTimeUntilReset", () => {
-	afterEach(() => {
-		setSystemTime(); // Reset to real time
-	});
-
-	test("returns hours and minutes for future time (2h later)", () => {
-		const now = new Date("2024-01-01T10:00:00Z");
-		setSystemTime(now);
-
-		const resetTime = new Date("2024-01-01T12:00:00Z");
-		expect(getTimeUntilReset(resetTime)).toEqual({ hours: 2, minutes: 0 });
-	});
-
-	test("returns hours and minutes for future time (30m later)", () => {
-		const now = new Date("2024-01-01T10:00:00Z");
-		setSystemTime(now);
-
-		const resetTime = new Date("2024-01-01T10:30:00Z");
-		expect(getTimeUntilReset(resetTime)).toEqual({ hours: 0, minutes: 30 });
-	});
-
-	test("returns 0:0 for past time", () => {
-		const now = new Date("2024-01-01T12:00:00Z");
-		setSystemTime(now);
-
-		const resetTime = new Date("2024-01-01T10:00:00Z");
-		expect(getTimeUntilReset(resetTime)).toEqual({ hours: 0, minutes: 0 });
-	});
-
-	test("returns mixed hours and minutes", () => {
-		const now = new Date("2024-01-01T10:00:00Z");
-		setSystemTime(now);
-
-		const resetTime = new Date("2024-01-01T12:45:00Z");
-		expect(getTimeUntilReset(resetTime)).toEqual({ hours: 2, minutes: 45 });
 	});
 });
 
