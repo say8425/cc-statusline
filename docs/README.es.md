@@ -64,7 +64,7 @@ Agrega lo siguiente a `~/.claude/settings.json`:
 - **Uso del bloque**: Porcentaje de utilización de 5 horas
 - **Temporizador de reinicio semanal**: Tiempo de reinicio del límite semanal (MM/DD(vie) HH:MM — el nombre del día sigue tu configuración regional)
 - **Uso semanal**: Porcentaje de utilización de 7 días
-- **Reloj**: Fecha y hora actuales en el extremo derecho de la tercera línea — formato configurable (ver [Reloj](#reloj))
+- **Reloj**: Fecha y hora actuales en el extremo izquierdo de la tercera línea — formato configurable (ver [Reloj](#reloj))
 - **Nombre de sesión**: La dirección de mención de esta sesión, mostrada como `@"nombre"` — pégala en otra sesión de Claude para enviarle mensajes a esta
 
 ## Guía de Emojis

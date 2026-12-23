@@ -1236,15 +1236,17 @@ describe("renderStatusLine", () => {
 	describe("clock", () => {
 		const CLOCK = "2026. 03. 04(수) 05:06:07";
 
-		test("sits at the right end of the third line", () => {
+		test("sits at the left end of the third line", () => {
 			const lines = renderStatusLine(
 				createRenderContext({
 					rateLimits: withRateLimits(Date.now()),
 					clock: CLOCK,
 				}),
 			);
-			expect(lines[2]).toMatch(/📅.*\| .*🕐 /u);
-			expect(lines[2]?.endsWith(`🕐 ${CLOCK}${C.RESET}`)).toBe(true);
+			expect(lines[2]?.startsWith(`${C.WHITE}🕐 ${CLOCK}${C.RESET} | `)).toBe(
+				true,
+			);
+			expect(lines[2]).toMatch(/🕐.*📊.*📅/u);
 		});
 
 		test("keeps the third line even without rate_limits", () => {
