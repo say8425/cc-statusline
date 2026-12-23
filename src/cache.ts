@@ -1,6 +1,8 @@
 import type { PrInfo } from "./types.ts";
 
-// 캐시 구조
+// 캐시 구조. 메모리 캐시라 한 프로세스 안에서만 산다 — statusline은 틱마다 새
+// 프로세스로 뜨므로 틱 사이엔 남지 않는다. 틱을 넘겨야 하는 gh 조회 결과는
+// src/git/ghPr.ts가 파일에 둔다.
 export const cache = {
 	branch: { value: "", timestamp: 0 },
 	gitChanges: { files: 0, insertions: 0, deletions: 0, timestamp: 0 },

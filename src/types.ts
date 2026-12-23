@@ -80,6 +80,9 @@ export interface RenderContext {
 	// ⏰ 리셋 시각의 요일 이름에 쓸 BCP-47 로케일 (null이면 Intl 기본값).
 	// env 판정은 src/format/resolveLocale.ts가 하고 render는 결과만 받는다.
 	locale: string | null;
+	// 🕐 포맷까지 끝난 현재 시각 (null이면 생략). 포맷 판정은 src/config.ts,
+	// 변환은 src/format/formatClock.ts가 하고 render는 결과만 받는다.
+	clock: string | null;
 	rateLimits: RateLimits | null;
 	mainProjectName: string | null;
 	diffViewerUrl: string | null;
