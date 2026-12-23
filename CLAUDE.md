@@ -106,7 +106,7 @@ cc-statusline/
 | Git diff | `git -C <current_dir> diff --shortstat` + `--cached --shortstat` (unstaged·staged 합산, `src/git/changes.ts`) |
 | diff 뷰어 `repo=` | `git -C <current_dir> rev-parse --show-toplevel` (`src/git/toplevel.ts`) |
 | PR URL/상태/CI | `gh pr view --json url,state,isDraft,statusCheckRollup` |
-| 메인 프로젝트명 | `git rev-parse --path-format=absolute --git-dir --git-common-dir` — 둘이 다르면 워크트리 |
+| 메인 프로젝트명 | `git rev-parse --git-common-dir` (워크트리) |
 
 ## WHY
 
