@@ -22,7 +22,6 @@ cc-statusline/
 │   │   ├── formatNumber.ts         # formatNumber
 │   │   ├── formatResetDate.ts      # formatResetDate
 │   │   ├── formatTime.ts           # formatTime
-│   │   ├── getTimeUntilReset.ts    # getTimeUntilReset
 │   │   ├── prStatus.ts             # prStateText/prStateColor/ciSummaryText/ciSummaryColor (📎 상태·CI 배지)
 │   │   ├── resolveLocale.ts        # resolveLocale (⏰ 요일 이름에 쓸 로케일을 env에서 해석)
 │   │   └── toFileUrl.ts            # toFileUrl (📁/🌲 클릭용 file:// OSC 8 링크)
@@ -217,7 +216,7 @@ bun test --coverage
 ```
 
 **테스트 구조**:
-- `pure.test.ts`: 순수 함수 (getUsageColor, formatNumber, formatTime, formatResetDate, getTimeUntilReset)
+- `pure.test.ts`: 순수 함수 (getUsageColor, formatNumber, formatTime, formatResetDate)
 - `cached.test.ts`: 캐시 TTL 및 메커니즘
 - `main.test.ts`: renderStatusLine 순수 함수 (의존성 주입 방식)
 - `async.test.ts`: 비동기 함수 통합 테스트 (실제 git/gh 호출)
