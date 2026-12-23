@@ -64,7 +64,7 @@ Add the following to `~/.claude/settings.json`:
 - **Block Usage**: 5-hour utilization percentage
 - **Weekly Reset Timer**: Weekly limit reset time (MM/DD(Fri) HH:MM — the weekday name follows your locale)
 - **Weekly Usage**: 7-day utilization percentage
-- **Clock**: Current date and time at the right end of the third line — format is configurable (see [Clock](#clock))
+- **Clock**: Current date and time at the left end of the third line — format is configurable (see [Clock](#clock))
 - **Session Name**: This session's mention address, shown as `@"name"` — paste it into another Claude session to message this one
 
 ## Emoji Guide
