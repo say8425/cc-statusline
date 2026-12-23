@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.4.0](https://github.com/say8425/cc-statusline/compare/v6.3.2...v6.4.0) (2026-12-23)
+
+
+### Features
+
+* show the current time on the third line ([#114](https://github.com/say8425/cc-statusline/issues/114)) ([6c3aad9](https://github.com/say8425/cc-statusline/commit/6c3aad9f2608a56fa2b7027d7fa1b7be4e4169af))
+
+
+### Bug Fixes
+
+* stop showing a normal repo as a worktree in subdirectories ([#113](https://github.com/say8425/cc-statusline/issues/113)) ([936f1f8](https://github.com/say8425/cc-statusline/commit/936f1f82533d02832fb9527916ed220fb6539588))
+
 ## [6.3.2](https://github.com/say8425/cc-statusline/compare/v6.3.1...v6.3.2) (2026-11-21)
 
 
