@@ -53,6 +53,7 @@ cc-statusline/
 │       ├── session-name.test.ts    # sessionsDir·readSessionName (레지스트리 매칭·degrade) 테스트
 │       ├── config.test.ts          # isCostVisible env 판정 테스트
 │       ├── shortstat.test.ts       # parseShortstat 테스트
+│       ├── worktree.test.ts        # getMainProjectCached (하위 디렉터리·워크트리 판정) 테스트
 │       ├── base-changes.test.ts    # getBaseChangesCached 테스트
 │       ├── base-ref.test.ts        # resolveBaseRef 테스트
 │       ├── ci-status.test.ts       # aggregateCiStatus 테스트
@@ -227,6 +228,7 @@ bun test --coverage
 - `session-name.test.ts`: sessionsDir(`CLAUDE_CONFIG_DIR` 존중)·readSessionName(sessionId 매칭, 최신 항목 우선, 깨진 파일 degrade)
 - `config.test.ts`: isCostVisible (`CC_STATUSLINE_SHOW_COST` 판정)
 - `shortstat.test.ts`: parseShortstat
+- `worktree.test.ts`: getMainProjectCached (일반 레포의 하위 디렉터리와 워크트리 구분)
 - `base-changes.test.ts` / `base-ref.test.ts`: vs-base 진입점 유지·base 결정
 - `ci-status.test.ts`: aggregateCiStatus (PR 체크 집계)
 - `locale.test.ts`: resolveLocale (POSIX 로케일 우선순위·BCP-47 변환)
