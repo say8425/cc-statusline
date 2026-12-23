@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.1](https://github.com/say8425/cc-statusline/compare/v6.4.0...v6.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* move the clock to the left end of the third line ([#116](https://github.com/say8425/cc-statusline/issues/116)) ([b24ba05](https://github.com/say8425/cc-statusline/commit/b24ba05f322f204607ebea3f0c2a5c880f231974))
+
 ## [6.4.0](https://github.com/say8425/cc-statusline/compare/v6.3.2...v6.4.0) (2026-12-23)
 
 
