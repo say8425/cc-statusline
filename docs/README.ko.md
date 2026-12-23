@@ -64,6 +64,7 @@ Claude Code를 위한 커스텀 상태표시줄.
 - **블록 사용량**: 5시간 사용률
 - **주간 리셋 타이머**: 7일 사용량 리셋 시각 (MM/DD(금) HH:MM — 요일 이름은 로케일을 따름)
 - **주간 사용량**: 7일 사용률
+- **시계**: 세 번째 줄 오른쪽 끝에 현재 날짜와 시각 표시 — 포맷 변경 가능 ([시계](#시계) 참조)
 - **세션 이름**: 이 세션의 멘션 주소를 `@"이름"` 형태로 표시 — 다른 Claude 세션에 붙여 넣어 이 세션에 메시지를 보낼 수 있습니다
 
 ## Emoji 가이드
@@ -82,6 +83,7 @@ Claude Code를 위한 커스텀 상태표시줄.
 | 📊    | 5시간 사용률 %         |
 | ⏰    | 주간 제한 리셋 시간    |
 | 📅    | 7일 사용률 %           |
+| 🕐    | 현재 날짜와 시각 ([시계](#시계) 참조) |
 | ✏️    | 커밋되지 않은 변경사항 (클릭하면 diff 뷰어 열림) |
 | 📎    | Pull Request 링크, 대괄호로 표시되는 PR 상태(`[Open]`/`[Draft]`/`[Merged]`/`[Closed]`)와 체크가 있을 때 괄호로 표시되는 CI 요약(`(N passed)`/`(N running)`/`(N failed)`) |
 
@@ -92,6 +94,7 @@ Claude Code를 위한 커스텀 상태표시줄.
 | 환경변수 | 효과 |
 | -------- | ---- |
 | `CC_STATUSLINE_SHOW_COST=1` | `💰` 세션 비용 세그먼트 표시 (기본값: 숨김) |
+| `CC_STATUSLINE_CLOCK_FORMAT` | `🕐` 시계 포맷 변경, 빈 값이면 시계 숨김 (기본값: `yyyy. mm. dd(ee) hh:mm:ss`) |
 | `CC_STATUSLINE_DIFF_PORT` | diff 뷰어 포트 변경 (기본값: `49573`) |
 | `CC_STATUSLINE_DIFF_DISABLE=1` | diff 뷰어 완전 비활성화 |
 
@@ -106,6 +109,32 @@ statusline 명령이 실행되는 곳에 지정하면 됩니다 — 예를 들�
   }
 }
 ```
+
+### 시계
+
+Claude Code는 이벤트가 있을 때만 statusline을 다시 실행하므로, 세션이 쉬는 동안에는 시계가 멈춥니다. 초가 계속 흐르게 하려면 `refreshInterval`을 `1`로 지정하세요:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "CC_STATUSLINE_CLOCK_FORMAT='mm/dd(ee) hh:mm:ss' bunx @say8425/cc-statusline",
+    "padding": 0,
+    "refreshInterval": 1
+  }
+}
+```
+
+| 토큰 | 의미 | 예 |
+| ---- | ---- | -- |
+| `yyyy`, `yy` | 연도 | `2026`, `26` |
+| `mm` | `hh` 바로 뒤나 `ss` 바로 앞이면 분, 아니면 월 | `03` |
+| `dd` | 일 | `04` |
+| `ee` | 로케일에 맞춘 요일 이름 | `수` |
+| `hh` | 시 (24시간제) | `05` |
+| `ss` | 초 | `07` |
+
+토큰은 대소문자를 구분하지 않습니다. 토큰으로 읽히면 안 되는 글자는 작은따옴표로 감싸세요.
 
 ## Diff 뷰어
 

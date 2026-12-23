@@ -60,6 +60,8 @@ const createRenderContext = (
 	showCost: overrides.showCost ?? false,
 	// 요일 이름이 개발자 호스트 로케일을 타지 않도록 테스트는 en-US로 고정한다
 	locale: overrides.locale ?? "en-US",
+	// 기존 테스트는 사용량 줄의 유무를 따지므로 시계는 명시한 테스트에서만 켠다
+	clock: overrides.clock ?? null,
 	rateLimits: overrides.rateLimits ?? null,
 	mainProjectName: overrides.mainProjectName ?? null,
 	diffViewerUrl: overrides.diffViewerUrl ?? null,
@@ -1228,6 +1230,27 @@ describe("renderStatusLine", () => {
 			// Should not throw and should have 2 lines (no usage line)
 			const lines = renderStatusLine(ctx);
 			expect(lines.length).toBe(2);
+		});
+	});
+
+	describe("clock", () => {
+		const CLOCK = "2026. 03. 04(수) 05:06:07";
+
+		test("sits at the right end of the third line", () => {
+			const lines = renderStatusLine(
+				createRenderContext({
+					rateLimits: withRateLimits(Date.now()),
+					clock: CLOCK,
+				}),
+			);
+			expect(lines[2]).toMatch(/📅.*\| .*🕐 /u);
+			expect(lines[2]?.endsWith(`🕐 ${CLOCK}${C.RESET}`)).toBe(true);
+		});
+
+		test("keeps the third line even without rate_limits", () => {
+			const lines = renderStatusLine(createRenderContext({ clock: CLOCK }));
+			expect(lines).toHaveLength(3);
+			expect(lines[2]).toBe(`${C.WHITE}🕐 ${CLOCK}${C.RESET}`);
 		});
 	});
 });

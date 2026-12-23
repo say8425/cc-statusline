@@ -64,6 +64,7 @@ Claude Code 自定义状态栏。
 - **块使用量**: 5小时使用率
 - **每周重置计时器**: 7天使用量重置时间（MM/DD(周五) HH:MM — 星期名称遵循当前区域设置）
 - **周使用量**: 7天使用率
+- **时钟**: 在第三行右端显示当前日期和时间 — 格式可自定义（参见[时钟](#时钟)）
 - **会话名称**: 以 `@"名称"` 形式显示本会话的提及地址 — 粘贴到其他 Claude 会话中即可向本会话发送消息
 
 ## 表情符号指南
@@ -82,6 +83,7 @@ Claude Code 自定义状态栏。
 | 📊   | 5小时使用率 %       |
 | ⏰   | 每周限制重置时间    |
 | 📅   | 7天使用率 %         |
+| 🕐   | 当前日期和时间（参见[时钟](#时钟)） |
 | ✏️   | 未提交的更改（点击打开 diff 查看器）        |
 | 📎   | Pull Request 链接 — 方括号中显示状态（`[Open]`/`[Draft]`/`[Merged]`/`[Closed]`），存在检查时括号中显示 CI 汇总（`(N passed)`/`(N running)`/`(N failed)`） |
 
@@ -92,6 +94,7 @@ Claude Code 自定义状态栏。
 | 环境变量 | 效果 |
 | -------- | ---- |
 | `CC_STATUSLINE_SHOW_COST=1` | 显示 `💰` 会话费用段（默认: 隐藏） |
+| `CC_STATUSLINE_CLOCK_FORMAT` | 修改 `🕐` 时钟格式，设为空值则隐藏（默认: `yyyy. mm. dd(ee) hh:mm:ss`） |
 | `CC_STATUSLINE_DIFF_PORT` | 修改 diff 查看器端口（默认: `49573`） |
 | `CC_STATUSLINE_DIFF_DISABLE=1` | 完全禁用 diff 查看器 |
 
@@ -106,6 +109,32 @@ Claude Code 自定义状态栏。
   }
 }
 ```
+
+### 时钟
+
+Claude Code 仅在有事件时才重新运行 statusline，因此会话空闲时时钟会停止。若要让秒数持续走动，请将 `refreshInterval` 设为 `1`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "CC_STATUSLINE_CLOCK_FORMAT='mm/dd(ee) hh:mm:ss' bunx @say8425/cc-statusline",
+    "padding": 0,
+    "refreshInterval": 1
+  }
+}
+```
+
+| 标记 | 含义 | 示例 |
+| ---- | ---- | ---- |
+| `yyyy`, `yy` | 年 | `2026`, `26` |
+| `mm` | 紧跟在 `hh` 之后或紧接在 `ss` 之前时为分钟，否则为月份 | `03` |
+| `dd` | 日 | `04` |
+| `ee` | 当前区域设置的星期名称 | `周三` |
+| `hh` | 小时（24小时制） | `05` |
+| `ss` | 秒 | `07` |
+
+标记不区分大小写。不希望被解析为标记的文字请用单引号括起来。
 
 ## Diff 查看器
 

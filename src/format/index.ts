@@ -1,3 +1,4 @@
+export { formatClock } from "./formatClock.ts";
 export { formatNumber } from "./formatNumber.ts";
 export { formatResetDate } from "./formatResetDate.ts";
 export { formatTime } from "./formatTime.ts";

@@ -94,7 +94,7 @@ export const renderStatusLine = (ctx: RenderContext): string[] => {
 	}
 	lines.push(line2);
 
-	// 3번째 줄: 리셋 타이머 | 5시간 사용량 | 7일 사용량
+	// 3번째 줄: 리셋 타이머 | 5시간 사용량 | 7일 사용량 | 현재 시각
 	const usageParts: string[] = [];
 
 	// 5시간 사용량 및 리셋 시각
@@ -125,6 +125,11 @@ export const renderStatusLine = (ctx: RenderContext): string[] => {
 		usageParts.push(
 			`${weekColor}📅 ${Math.round(used_percentage)}/100${C.RESET}`,
 		);
+	}
+
+	// 현재 시각 — rate_limits와 무관하므로 사용량이 없으면 이 줄에 혼자 남는다
+	if (ctx.clock) {
+		usageParts.push(`${C.WHITE}🕐 ${ctx.clock}${C.RESET}`);
 	}
 
 	if (usageParts.length > 0) {

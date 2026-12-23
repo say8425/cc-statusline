@@ -1,23 +1,11 @@
 import { $ } from "bun";
+import { readGhPr } from "./ghPr.ts";
 
 const refExists = async (repo: string, ref: string): Promise<boolean> => {
 	const r = await $`git -C ${repo} rev-parse --verify --quiet ${ref}`
 		.nothrow()
 		.quiet();
 	return r.exitCode === 0;
-};
-
-const prBaseName = async (repo: string): Promise<string | null> => {
-	try {
-		const out = await $`gh pr view --json baseRefName -q .baseRefName`
-			.cwd(repo)
-			.nothrow()
-			.quiet()
-			.text();
-		return out.trim() || null;
-	} catch {
-		return null;
-	}
 };
 
 const defaultBranchName = async (repo: string): Promise<string | null> => {
@@ -41,7 +29,8 @@ const defaultBranchName = async (repo: string): Promise<string | null> => {
 export const resolveBaseRef = async (
 	repo: string,
 ): Promise<{ base: string | null; ref: string | null }> => {
-	const named = (await prBaseName(repo)) ?? (await defaultBranchName(repo));
+	const named =
+		(await readGhPr(repo))?.baseRefName ?? (await defaultBranchName(repo));
 	const candidates = named
 		? [`origin/${named}`, named]
 		: ["origin/main", "origin/master", "main", "master"];

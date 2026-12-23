@@ -18,17 +18,31 @@ import { main } from "../index.ts";
 // beforeEach에서 지우고 afterEach에서 되돌린다
 const MAIN_ENV_KEYS = [
 	"CC_STATUSLINE_SHOW_COST",
+	"CC_STATUSLINE_CLOCK_FORMAT",
 	"CC_STATUSLINE_DIFF_DISABLE",
 	"CC_STATUSLINE_DIFF_PORT",
 	// 세션 이름은 <CLAUDE_CONFIG_DIR|~/.claude>/sessions에서 읽는다 — 실제 세션 레지스트리가
 	// 새어 들어오지 않도록 지우고, 필요한 테스트만 임시 디렉터리로 지정한다
 	"CLAUDE_CONFIG_DIR",
-	// ultracode transcript 스캔 상태를 <XDG_CACHE_HOME|~/.cache>/cc-statusline에 쓴다 —
-	// 개발자 캐시를 건드리지 않도록 필요한 테스트만 임시 디렉터리로 지정한다
+	// ultracode 스캔 상태와 gh 조회 캐시를 여기에 쓴다 — 지우면 개발자 캐시로 새므로
+	// setup.ts가 지정한 임시 디렉터리를 그대로 두고, 바꾼 테스트의 복원만 맡긴다
 	"XDG_CACHE_HOME",
 	// ⏰ 요일 이름이 개발자 셸의 로케일을 타지 않도록 함께 지운다
 	...LOCALE_ENV_KEYS,
 ] as const;
+
+const withStdin = async (
+	input: string,
+	fn: () => Promise<void>,
+): Promise<void> => {
+	const originalStream = Bun.stdin.stream;
+	Bun.stdin.stream = () => new Blob([input]).stream();
+	try {
+		await fn();
+	} finally {
+		Bun.stdin.stream = originalStream;
+	}
+};
 
 describe("main function (integration)", () => {
 	let consoleLogSpy: ReturnType<typeof spyOn>;
@@ -43,7 +57,7 @@ describe("main function (integration)", () => {
 		savedEnv = {};
 		for (const key of MAIN_ENV_KEYS) {
 			savedEnv[key] = process.env[key];
-			delete process.env[key];
+			if (key !== "XDG_CACHE_HOME") delete process.env[key];
 		}
 		logs = [];
 		consoleLogSpy = spyOn(console, "log").mockImplementation(
@@ -112,6 +126,24 @@ describe("main function (integration)", () => {
 		} finally {
 			Bun.stdin.stream = originalStream;
 		}
+	});
+
+	test("main function prints the clock in the configured format", async () => {
+		process.env.LC_ALL = "ko_KR.UTF-8";
+		await withStdin("{}", main);
+		expect(logs.join("\n")).toMatch(
+			/🕐 \d{4}\. \d{2}\. \d{2}\([일월화수목금토]\) \d{2}:\d{2}:\d{2}/u,
+		);
+
+		process.env.CC_STATUSLINE_CLOCK_FORMAT = "hh:mm";
+		logs = [];
+		await withStdin("{}", main);
+		expect(logs.join("\n")).toMatch(/🕐 \d{2}:\d{2}(?!:)/u);
+
+		process.env.CC_STATUSLINE_CLOCK_FORMAT = "";
+		logs = [];
+		await withStdin("{}", main);
+		expect(logs.join("\n")).not.toContain("🕐");
 	});
 
 	test("main function shows cost when CC_STATUSLINE_SHOW_COST=1", async () => {

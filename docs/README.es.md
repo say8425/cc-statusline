@@ -64,6 +64,7 @@ Agrega lo siguiente a `~/.claude/settings.json`:
 - **Uso del bloque**: Porcentaje de utilización de 5 horas
 - **Temporizador de reinicio semanal**: Tiempo de reinicio del límite semanal (MM/DD(vie) HH:MM — el nombre del día sigue tu configuración regional)
 - **Uso semanal**: Porcentaje de utilización de 7 días
+- **Reloj**: Fecha y hora actuales en el extremo derecho de la tercera línea — formato configurable (ver [Reloj](#reloj))
 - **Nombre de sesión**: La dirección de mención de esta sesión, mostrada como `@"nombre"` — pégala en otra sesión de Claude para enviarle mensajes a esta
 
 ## Guía de Emojis
@@ -82,6 +83,7 @@ Agrega lo siguiente a `~/.claude/settings.json`:
 | 📊    | Utilización de 5 horas %             |
 | ⏰    | Tiempo de reinicio semanal           |
 | 📅    | Utilización de 7 días %              |
+| 🕐    | Fecha y hora actuales (ver [Reloj](#reloj)) |
 | ✏️    | Cambios sin confirmar (haz clic para abrir el visor de diff)                |
 | 📎    | Enlace de Pull Request — estado entre corchetes (`[Open]`/`[Draft]`/`[Merged]`/`[Closed]`) más un resumen de CI entre paréntesis (`(N passed)`/`(N running)`/`(N failed)`) cuando existen checks |
 
@@ -92,6 +94,7 @@ El comportamiento por defecto se basa únicamente en el JSON que Claude Code ent
 | Variable de entorno | Efecto |
 | ------------------- | ------ |
 | `CC_STATUSLINE_SHOW_COST=1` | Muestra el segmento de costo de sesión `💰` (oculto por defecto) |
+| `CC_STATUSLINE_CLOCK_FORMAT` | Cambia el formato del reloj `🕐`, o lo oculta con un valor vacío (predeterminado: `yyyy. mm. dd(ee) hh:mm:ss`) |
 | `CC_STATUSLINE_DIFF_PORT` | Cambia el puerto del visor de diff (predeterminado: `49573`) |
 | `CC_STATUSLINE_DIFF_DISABLE=1` | Desactiva el visor de diff por completo |
 
@@ -106,6 +109,32 @@ Defínelas donde se ejecute el comando del statusline — por ejemplo en `~/.cla
   }
 }
 ```
+
+### Reloj
+
+Claude Code solo vuelve a ejecutar el statusline cuando hay eventos, así que el reloj se detiene mientras la sesión está inactiva. Para que los segundos sigan avanzando, define `refreshInterval` como `1`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "CC_STATUSLINE_CLOCK_FORMAT='mm/dd(ee) hh:mm:ss' bunx @say8425/cc-statusline",
+    "padding": 0,
+    "refreshInterval": 1
+  }
+}
+```
+
+| Token | Significado | Ejemplo |
+| ----- | ----------- | ------- |
+| `yyyy`, `yy` | Año | `2026`, `26` |
+| `mm` | Minutos justo después de `hh` o justo antes de `ss`; en otro caso, mes | `03` |
+| `dd` | Día | `04` |
+| `ee` | Nombre del día de la semana según tu configuración regional | `mié` |
+| `hh` | Horas (24 horas) | `05` |
+| `ss` | Segundos | `07` |
+
+Los tokens no distinguen mayúsculas de minúsculas. Encierra entre comillas simples el texto que no deba leerse como token.
 
 ## Visor de Diff
 

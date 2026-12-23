@@ -64,6 +64,7 @@ Add the following to `~/.claude/settings.json`:
 - **Block Usage**: 5-hour utilization percentage
 - **Weekly Reset Timer**: Weekly limit reset time (MM/DD(Fri) HH:MM — the weekday name follows your locale)
 - **Weekly Usage**: 7-day utilization percentage
+- **Clock**: Current date and time at the right end of the third line — format is configurable (see [Clock](#clock))
 - **Session Name**: This session's mention address, shown as `@"name"` — paste it into another Claude session to message this one
 
 ## Emoji Guide
@@ -82,6 +83,7 @@ Add the following to `~/.claude/settings.json`:
 | 📊    | 5-hour utilization %     |
 | ⏰    | Weekly limit reset time  |
 | 📅    | 7-day utilization %      |
+| 🕐    | Current date and time (see [Clock](#clock)) |
 | ✏️    | Uncommitted changes (click to open diff viewer) |
 | 📎    | Pull request link — color-coded state in brackets (`[Open]`/`[Draft]`/`[Merged]`/`[Closed]`) immediately followed by a color-coded CI check summary in parens (`(N passed)`/`(N running)`/`(N failed)`) when checks exist |
 
@@ -99,6 +101,7 @@ Everything is driven by the stdin JSON Claude Code provides, so there is nothing
 | Environment variable | Effect |
 | -------------------- | ------ |
 | `CC_STATUSLINE_SHOW_COST=1` | Show the `💰` session cost segment (hidden by default) |
+| `CC_STATUSLINE_CLOCK_FORMAT` | Change the `🕐` clock format, or hide the clock with an empty value (default: `yyyy. mm. dd(ee) hh:mm:ss`) |
 | `CC_STATUSLINE_DIFF_PORT` | Change the diff viewer port (default: `49573`) |
 | `CC_STATUSLINE_DIFF_DISABLE=1` | Disable the diff viewer entirely |
 
@@ -113,6 +116,32 @@ Set them where your statusline command runs — for example in `~/.claude/settin
   }
 }
 ```
+
+### Clock
+
+Claude Code re-runs the statusline only on events, so the clock stops while the session is idle. To keep the seconds moving, set `refreshInterval` to `1`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "CC_STATUSLINE_CLOCK_FORMAT='mm/dd(ee) hh:mm:ss' bunx @say8425/cc-statusline",
+    "padding": 0,
+    "refreshInterval": 1
+  }
+}
+```
+
+| Token | Meaning | Example |
+| ----- | ------- | ------- |
+| `yyyy`, `yy` | Year | `2026`, `26` |
+| `mm` | Minutes right after `hh` or right before `ss`, otherwise month | `03` |
+| `dd` | Day | `04` |
+| `ee` | Weekday name in your locale | `Wed` |
+| `hh` | Hours (24-hour) | `05` |
+| `ss` | Seconds | `07` |
+
+Tokens are case-insensitive. Wrap literal text in single quotes to keep it from being read as a token.
 
 ## Diff Viewer
 

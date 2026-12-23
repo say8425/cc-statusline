@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 
-import { isCostVisible } from "./config.ts";
+import { isCostVisible, resolveClockFormat } from "./config.ts";
 import { ensureDiffServer } from "./diff-server/ensure.ts";
 import { buildDiffViewerUrl } from "./diff-server/link.ts";
-import { resolveLocale, toFileUrl } from "./format/index.ts";
+import { formatClock, resolveLocale, toFileUrl } from "./format/index.ts";
 import {
 	getBaseChangesCached,
 	getBranchCached,
@@ -35,6 +35,9 @@ export const main = async (): Promise<void> => {
 		claudeJson.workspace?.project_dir ||
 		".";
 
+	// PR 조회와 diff 수치가 같은 레포를 보도록 최상위 경로를 함께 쓴다
+	const diffRepoPromise = resolveRepoRoot(workDir);
+
 	// 2. Git 정보 및 설정 (캐싱, 병렬 실행)
 	const [
 		branch,
@@ -48,8 +51,8 @@ export const main = async (): Promise<void> => {
 	] = await Promise.all([
 		getBranchCached(),
 		getGitChangesCached(workDir),
-		resolveRepoRoot(workDir),
-		getPrInfoCached(),
+		diffRepoPromise,
+		diffRepoPromise.then((root) => (root ? getPrInfoCached(root) : null)),
 		getMainProjectCached(),
 		getUltracodeCached(repo),
 		readTranscriptUltracode(claudeJson.transcript_path),
@@ -96,6 +99,8 @@ export const main = async (): Promise<void> => {
 	}
 
 	// 4. 렌더링 및 출력
+	const locale = resolveLocale();
+	const clockFormat = resolveClockFormat();
 	const lines = renderStatusLine({
 		claudeJson,
 		branch,
@@ -103,7 +108,9 @@ export const main = async (): Promise<void> => {
 		prInfo,
 		ultracode,
 		showCost: isCostVisible(),
-		locale: resolveLocale(),
+		locale,
+		// 데이터 수집이 끝난 뒤에 읽어야 출력 시점의 시각이 된다
+		clock: clockFormat ? formatClock(new Date(), clockFormat, locale) : null,
 		rateLimits: claudeJson.rate_limits ?? null,
 		mainProjectName,
 		diffViewerUrl,
