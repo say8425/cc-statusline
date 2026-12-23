@@ -257,7 +257,7 @@ bun test --coverage
 ### 수정 시 주의사항
 
 - 성능 중요 — Claude Code는 이벤트마다(300ms 디바운스) 실행하고 `refreshInterval`이 있으면 그 주기로도 실행하며, **새 갱신이 오면 실행 중인 statusline을 취소한다**. 한 틱이 갱신 주기보다 느리면 화면이 영영 안 바뀐다
-- **`src/cache.ts`의 메모리 캐시는 틱을 넘기지 못한다** — 틱마다 새 프로세스라서다. 그래서 과거엔 `CACHE_TTL.prInfo`가 30초인데도 매 틱 `gh`를 1~2번 불러 한 틱이 1.3~2.0초였다(2026-12-23 실측). `refreshInterval: 1`이면 매번 취소되어 🕐가 멈추고 GitHub API 한도(시간당 5,000)도 소진될 값이다. 지금은 `src/git/ghPr.ts`가 결과를 `<XDG_CACHE_HOME|~/.cache>/cc-statusline/gh-pr/<sha256(레포 경로+브랜치) 앞 32자>.json`에 두어 약 0.04초다. 30초까지는 그대로 쓰고, 30~60초면 옛 값을 바로 쓰면서 뒤에서 갱신하고, 더 오래됐거나 없으면 최대 3초 기다린다. `gh`는 statusline과 분리해 띄우므로 statusline이 취소돼도 캐시는 채워진다. PR이 없거나 gh가 실패하면 빈 파일을 남겨 30초간 다시 부르지 않는다 — PR을 방금 만들었는데 📎가 안 보이면 이 30초다
+- **`src/cache.ts`의 메모리 캐시는 틱을 넘기지 못한다** — 틱마다 새 프로세스라서다. 그래서 과거엔 `CACHE_TTL.prInfo`가 30초인데도 매 틱 `gh`를 1~2번 불러 한 틱이 1.3~2.0초였다(2026-12-23 실측). `refreshInterval: 1`이면 매번 취소되어 🕐가 멈추고 GitHub API 한도(시간당 5,000)도 소진될 값이다. 지금은 `src/git/ghPr.ts`가 결과를 `<XDG_CACHE_HOME|~/.cache>/cc-statusline/gh-pr/<sha256(레포 경로+브랜치) 앞 32자>.json`에 두어 약 0.04초다. 30초까지는 그대로 쓰고, 30~60초면 옛 값을 바로 쓰면서 뒤에서 갱신하고, 더 오래됐거나 없으면 **갱신을 시작한 틱만** 최대 3초 기다린다(모두 기다리면 `gh`가 멈춘 동안 매 틱이 취소되어 🕐도 멈춘다). `gh`는 20초가 지나면 끊는다. `gh`는 statusline과 분리해 띄우므로 statusline이 취소돼도 캐시는 채워진다. PR이 없거나 gh가 실패하면 빈 파일을 남겨 30초간 다시 부르지 않는다 — PR을 방금 만들었는데 📎가 안 보이면 이 30초다
 - **🕐 포맷의 `mm`은 문맥으로 월과 분을 가른다** — 기본 포맷이 월과 분을 둘 다 `mm`으로 쓰기 때문이다. 스프레드시트처럼 바로 앞 토큰이 `hh`이거나 바로 뒤 토큰이 `ss`면 분, 아니면 월이다. 대소문자를 가리지 않으므로 `HH:MM`도 분으로 읽는다(`src/format/formatClock.ts`)
 - 모든 데이터는 Claude Code가 stdin으로 전달하는 JSON을 우선 참조
 - 공식 JSON input structure 참조: https://code.claude.com/docs/en/statusline

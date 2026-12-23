@@ -141,7 +141,7 @@ Claude Code re-runs the statusline only on events, so the clock stops while the 
 | `hh` | Hours (24-hour) | `05` |
 | `ss` | Seconds | `07` |
 
-Tokens are case-insensitive. Wrap literal text in single quotes to keep it from being read as a token.
+Tokens are case-insensitive. Wrap literal text in single quotes to keep it from being read as a token. Unquoted letters can be read as tokens (`Week` contains `ee`). When the format has single quotes, wrap the whole value in escaped double quotes in the JSON: `CC_STATUSLINE_CLOCK_FORMAT=\"hh'h' mm'm'\"`.
 
 ## Diff Viewer
 

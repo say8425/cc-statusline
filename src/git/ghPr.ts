@@ -27,6 +27,8 @@ const FRESH_MS = 30_000;
 // (한참 쉬었다 돌아온 세션) 낡은 상태를 보여 주지 않도록 새 값을 기다린다
 const USABLE_MS = 60_000;
 const LOCK_STALE_MS = 30_000;
+// 락이 낡았다고 판정되기 전에 끝나야 갱신이 겹치지 않는다
+const GH_TIMEOUT_SEC = 20;
 const WAIT_MS = 3_000;
 const POLL_MS = 25;
 
@@ -55,37 +57,65 @@ const load = async (file: string): Promise<Cached | null> => {
 	}
 };
 
-const acquireLock = (lock: string): boolean => {
+// 다른 프로세스가 갱신 중이면 false. 캐시 디렉터리에 쓸 수 없으면 throw해
+// 호출부가 캐시 없는 경로로 가게 한다.
+const tryLock = (lock: string): boolean => {
 	try {
 		mkdirSync(lock);
 		return true;
-	} catch {
-		try {
-			if (Date.now() - statSync(lock).mtimeMs <= LOCK_STALE_MS) return false;
-			rmSync(lock, { recursive: true, force: true });
-			mkdirSync(lock);
-			return true;
-		} catch {
-			return false;
-		}
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+		throw error;
 	}
 };
+
+const isStale = (lock: string): boolean => {
+	try {
+		return Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS;
+	} catch {
+		return false; // 그새 풀렸다 — 다음 틱이 다시 판단한다
+	}
+};
+
+const acquireLock = (lock: string): boolean => {
+	if (tryLock(lock)) return true;
+	if (!isStale(lock)) return false;
+	rmSync(lock, { recursive: true, force: true });
+	return tryLock(lock);
+};
+
+// $1 임시 파일, $2 캐시 파일, $3 락, $4 gh 제한 시간(초). macOS엔 timeout이 없어 직접
+// 감시한다. touch는 느리게 실패한 gh의 빈 파일이 시작 시각으로 남지 않게 한다.
+const REFRESH_SCRIPT = `(
+	gh pr view --json ${FIELDS} >"$1" & gh=$!
+	(trap 'kill $nap' TERM; sleep "$4" & nap=$!; wait $nap && kill $gh) & guard=$!
+	wait $gh
+	kill $guard
+	touch "$1"; mv -f "$1" "$2"; rmdir "$3"
+) >/dev/null 2>&1 &`;
 
 // gh를 statusline과 분리해 실행하고 결과를 tmp → mv로 원자적으로 쓴다. Claude Code는
 // 새 갱신이 오면 실행 중인 statusline을 취소하므로, 분리하지 않으면 gh가 갱신 주기보다
 // 느릴 때 캐시가 영영 채워지지 않는다. gh가 실패해도 빈 파일을 남겨 매 틱 재시도를 막는다.
-const spawnRefresh = (dir: string, file: string, env: Env): void => {
+// 갱신을 직접 시작했으면 true, 이미 다른 프로세스가 하고 있으면 false.
+const spawnRefresh = (
+	dir: string,
+	file: string,
+	env: Env,
+	timeoutSec: number,
+): boolean => {
 	const lock = `${file}.lock`;
-	if (!acquireLock(lock)) return;
+	if (!acquireLock(lock)) return false;
 	Bun.spawn(
 		[
 			"sh",
 			"-c",
-			`(gh pr view --json ${FIELDS} >"$1" 2>/dev/null; mv -f "$1" "$2"; rmdir "$3") >/dev/null 2>&1 &`,
+			REFRESH_SCRIPT,
 			"sh",
 			`${file}.${process.pid}.tmp`,
 			file,
 			lock,
+			String(timeoutSec),
 		],
 		{
 			cwd: dir,
@@ -96,6 +126,7 @@ const spawnRefresh = (dir: string, file: string, env: Env): void => {
 			stderr: "ignore",
 		},
 	).unref();
+	return true;
 };
 
 const waitNewer = async (
@@ -118,6 +149,7 @@ const waitNewer = async (
 export const readGhPr = async (
 	dir: string,
 	env: Env = process.env,
+	timeoutSec: number = GH_TIMEOUT_SEC,
 ): Promise<GhPrView | null> => {
 	const cwd = resolve(dir);
 	try {
@@ -136,8 +168,11 @@ export const readGhPr = async (
 		const cached = await load(file);
 		const ageMs = cached ? Date.now() - cached.mtimeMs : Infinity;
 		if (cached && ageMs < FRESH_MS) return cached.value;
-		spawnRefresh(cwd, file, env);
+		const started = spawnRefresh(cwd, file, env, timeoutSec);
 		if (cached && ageMs < USABLE_MS) return cached.value;
+		// 갱신을 시작한 틱만 기다린다. 모두 기다리면 gh가 느린 동안 매 틱이 취소되어
+		// 🕐까지 멈춘다
+		if (!started) return cached?.value ?? null;
 		const fresh = await waitNewer(file, cached?.mtimeMs ?? 0);
 		return (fresh ?? cached)?.value ?? null;
 	} catch {

@@ -134,7 +134,7 @@ Claude Code solo vuelve a ejecutar el statusline cuando hay eventos, así que el
 | `hh` | Horas (24 horas) | `05` |
 | `ss` | Segundos | `07` |
 
-Los tokens no distinguen mayúsculas de minúsculas. Encierra entre comillas simples el texto que no deba leerse como token.
+Los tokens no distinguen mayúsculas de minúsculas. Encierra entre comillas simples el texto que no deba leerse como token. Las letras sin comillas pueden leerse como tokens (`Week` contiene `ee`). Si el formato lleva comillas simples, encierra todo el valor entre comillas dobles escapadas en el JSON: `CC_STATUSLINE_CLOCK_FORMAT=\"hh'h' mm'm'\"`.
 
 ## Visor de Diff
 

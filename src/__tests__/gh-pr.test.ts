@@ -7,6 +7,8 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
+	statSync,
+	symlinkSync,
 	utimesSync,
 	writeFileSync,
 } from "node:fs";
@@ -111,7 +113,9 @@ describe("readGhPr", () => {
 			readGhPr(repo, env),
 			readGhPr(repo, env),
 		]);
-		expect(results.map((r) => r?.url)).toEqual(["u1", "u1", "u1"]);
+		// 갱신을 시작한 호출만 기다리고 나머지는 바로 돌아온다
+		expect(results.filter((r) => r?.url === "u1")).toHaveLength(1);
+		expect(results.filter((r) => r === null)).toHaveLength(2);
 		expect(callCount()).toBe(1);
 	});
 
@@ -135,6 +139,36 @@ describe("readGhPr", () => {
 		);
 	});
 
+	test("does not wait on a refresh another process is running", async () => {
+		// 기다리면 gh가 멈춘 동안 모든 틱이 취소되어 시계가 멈춘다
+		await readGhPr(repo, env);
+		fakeGh("sleep 2");
+		age(600);
+		mkdirSync(`${cacheFile()}.lock`);
+		const startedAt = Date.now();
+		expect(await readGhPr(repo, env)).toMatchObject({ url: "u1" });
+		expect(Date.now() - startedAt).toBeLessThan(1_000);
+		expect(callCount()).toBe(1);
+	});
+
+	test("kills a hung gh and releases the lock", async () => {
+		fakeGh("exec sleep 30");
+		expect(await readGhPr(repo, env, 1)).toBeNull();
+		await until(() => !readdirSync(cacheDir()).some((f) => /lock|tmp/.test(f)));
+		// 실패 결과는 끝난 시각부터 새것으로 친다
+		expect(Date.now() - statSync(cacheFile()).mtimeMs).toBeLessThan(900);
+	});
+
+	test("asks gh directly when an existing cache directory is read-only", async () => {
+		mkdirSync(cacheDir(), { recursive: true });
+		chmodSync(cacheDir(), 0o500);
+		try {
+			expect(await readGhPr(repo, env)).toMatchObject({ url: "u1" });
+		} finally {
+			chmodSync(cacheDir(), 0o700);
+		}
+	});
+
 	test("still answers when the cache directory cannot be created", async () => {
 		writeFileSync(join(root, "blocked"), "");
 		expect(
@@ -143,12 +177,12 @@ describe("readGhPr", () => {
 	});
 
 	test("returns null when gh is not installed", async () => {
-		const git = Bun.which("git") as string;
+		// /bin엔 gh가 있을 수 있어(Ubuntu의 /bin → /usr/bin) 필요한 명령만 연결한다
 		const bin = join(root, "nogh");
 		mkdirSync(bin);
-		await $`ln -s ${git} ${join(bin, "git")}`.quiet();
-		expect(
-			await readGhPr(repo, { ...env, PATH: `${bin}${delimiter}/bin` }),
-		).toBeNull();
+		for (const name of ["git", "sh", "mv", "rmdir", "touch", "sleep"]) {
+			symlinkSync(Bun.which(name) as string, join(bin, name));
+		}
+		expect(await readGhPr(repo, { ...env, PATH: bin })).toBeNull();
 	});
 });

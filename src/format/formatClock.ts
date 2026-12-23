@@ -1,6 +1,6 @@
 import { weekdayOf } from "./weekday.ts";
 
-// 작은따옴표로 감싼 글자는 그대로 두고, 나머지에서 토큰만 치환한다 ('' = 따옴표 한 개)
+// 작은따옴표로 감싼 글자는 그대로 두고, 나머지에서 토큰만 치환한다 (따옴표 밖의 ''는 따옴표 한 개)
 const TOKENS = /'([^']*)'|y{4}|yy|mm|dd|e{2,3}|hh|ss/gi;
 
 const pad = (n: number): string => n.toString().padStart(2, "0");
