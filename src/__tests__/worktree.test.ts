@@ -53,6 +53,17 @@ describe("getMainProjectCached", () => {
 		expect(await getMainProjectCached(join(worktree, "sub"))).toEqual(expected);
 	});
 
+	test("names the bare repo itself for a worktree of a bare repo", async () => {
+		const bare = join(root, "proj.git");
+		const linked = join(root, "bare-linked");
+		await $`git clone -q --bare ${repo} ${bare}`.quiet();
+		await $`git -C ${bare} worktree add -q -b wt ${linked}`.quiet();
+		expect(await getMainProjectCached(linked)).toEqual({
+			name: "proj.git",
+			path: bare,
+		});
+	});
+
 	test("returns null outside a git repo", async () => {
 		expect(await getMainProjectCached(root)).toBeNull();
 	});
